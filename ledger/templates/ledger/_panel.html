@@ -1,0 +1,100 @@
+<div class="card">
+  <h2>{{ group.name }} <span class="tag">{{ group.currency }}</span></h2>
+  <p class="muted">{{ members|length }} members &middot; {{ total }} {{ group.currency }} spent</p>
+  <form class="row" hx-post="{% url 'member-add' group.pk %}" hx-target="#panel" hx-swap="innerHTML">
+    {% csrf_token %}
+    <div style="flex:1">
+      {{ member_form.name }}
+    </div>
+    <button type="submit" class="ghost">Add member</button>
+  </form>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Balances</h3>
+    <table>
+      <thead><tr><th>Member</th><th>Net</th></tr></thead>
+      <tbody>
+        {% for name, amount in balances.items %}
+          <tr>
+            <td>{{ name }}</td>
+            <td class="{% if amount > 0 %}pos{% elif amount < 0 %}neg{% endif %}">{{ amount }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="muted">Positive means the group owes them; negative means they owe the group.</p>
+  </div>
+
+  <div class="card">
+    <h3>Settle up</h3>
+    {% for transfer in transfers %}
+      <p>{{ transfer.from }} pays {{ transfer.to }} <b>{{ transfer.amount }}</b> {{ group.currency }}</p>
+    {% empty %}
+      <p class="muted">Nothing to settle.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <h3>Expenses</h3>
+  <table>
+    <thead>
+      <tr><th>Date</th><th>What</th><th>Paid by</th><th>Amount</th><th>Split</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for expense in expenses %}
+        <tr>
+          <td>{{ expense.spent_on|date:"d M" }}</td>
+          <td>{{ expense.description }}</td>
+          <td>{{ expense.payer.name }}</td>
+          <td>{{ expense.amount }}</td>
+          <td class="muted">
+            {% for share in expense.shares.all %}{{ share.member.name }} {{ share.amount }}{% if not forloop.last %}, {% endif %}{% endfor %}
+          </td>
+          <td>
+            <button class="ghost"
+                    hx-post="{% url 'expense-delete' expense.pk %}"
+                    hx-target="#panel"
+                    hx-swap="innerHTML"
+                    hx-confirm="Delete this expense?">Delete</button>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted">No expenses yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>Add an expense</h3>
+  <form hx-post="{% url 'expense-add' group.pk %}" hx-target="#panel" hx-swap="innerHTML">
+    {% csrf_token %}
+    {% if expense_form.non_field_errors %}<ul class="errorlist">{% for error in expense_form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+    <div class="grid">
+      <div>
+        <label>What</label>
+        {{ expense_form.description }}{{ expense_form.description.errors }}
+        <label>Amount</label>
+        {{ expense_form.amount }}{{ expense_form.amount.errors }}
+        <label>Paid by</label>
+        {{ expense_form.payer }}{{ expense_form.payer.errors }}
+        <label>Date</label>
+        {{ expense_form.spent_on }}{{ expense_form.spent_on.errors }}
+      </div>
+      <div>
+        <label>Split between</label>
+        {{ expense_form.participants }}{{ expense_form.participants.errors }}
+        <label>How</label>
+        {{ expense_form.split_mode }}
+        <div id="exact-box">
+          <label>Exact amounts</label>
+          {{ expense_form.exact }}{{ expense_form.exact.errors }}
+        </div>
+      </div>
+    </div>
+    <p><button type="submit">Add expense</button></p>
+  </form>
+</div>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Expense splitter{% endblock %}</title>
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <style>
+    body { font: 15px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f6f7f9; color: #1b1f24; }
+    header { background: #0f766e; color: #fff; padding: 14px 24px; }
+    header a { color: #fff; text-decoration: none; font-weight: 600; }
+    main { max-width: 1000px; margin: 0 auto; padding: 24px; }
+    .card { background: #fff; border: 1px solid #e3e6ea; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eef0f2; }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #5b6470; }
+    input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid #cfd4da; border-radius: 6px; background: #fff; width: 100%; box-sizing: border-box; }
+    button { font: inherit; padding: 7px 14px; border-radius: 6px; border: 1px solid #0f766e; background: #0f766e; color: #fff; cursor: pointer; }
+    button.ghost { background: #fff; color: #0f766e; }
+    .muted { color: #6b7280; font-size: 13px; }
+    .pos { color: #166534; font-weight: 600; }
+    .neg { color: #9b1c1c; font-weight: 600; }
+    .row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+    .errorlist { color: #9b1c1c; font-size: 13px; margin: 4px 0; padding-left: 18px; }
+    .tag { display: inline-block; background: #e6f4f1; color: #0f766e; border-radius: 999px; padding: 1px 8px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header><a href="{% url 'group-list' %}">Expense splitter</a></header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>
